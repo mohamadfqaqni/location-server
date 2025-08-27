@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+  <meta charset="UTF-8">
+  <title>موقعیت‌یاب</title>
+  <style>
+    body {
+      font-family: Tahoma, sans-serif;
+      text-align: center;
+      margin-top: 50px;
+      background-color: #f2f2f2;
+    }
+    h2 {
+      color: #333;
+    }
+    #status {
+      margin-top: 20px;
+      font-size: 18px;
+      color: green;
+    }
+  </style>
+</head>
+<body>
+  <h2>📍 لطفاً اجازه دهید موقعیت شما دریافت شود</h2>
+  <p>در صورت تأیید، موقعیت شما به سرور ارسال خواهد شد.</p>
+  <div id="status">در حال دریافت موقعیت...</div>
+
+  <script>
+    if ("geolocation" in navigator) {
+      navigator.geolocation.getCurrentPosition(function(pos) {
+        const lat = pos.coords.latitude;
+        const lon = pos.coords.longitude;
+
+        // ارسال به سرور Node.js شما
+        fetch("http://localhost:3000/save-location", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ latitude: lat, longitude: lon })
+        })
+        .then(() => {
+          document.getElementById("status").innerText =
+            `✅ موقعیت شما ثبت شد: ${lat}, ${lon}`;
+        })
+        .catch((err) => {
+          document.getElementById("status").innerText =
+            "❌ خطا در ارسال موقعیت به سرور";
+          console.error(err);
+        });
+      }, function(error) {
+        document.getElementById("status").innerText =
+          "❌ دسترسی به موقعیت رد شد یا خطا رخ داد";
+        console.error(error);
+      });
+    } else {
+      document.getElementById("status").innerText =
+        "❌ مرورگر شما از موقعیت‌یاب پشتیبانی نمی‌کند";
+    }
+  </script>
+</body>
+</html>
